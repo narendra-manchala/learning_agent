@@ -1,0 +1,9 @@
+# requirements.txt
+langchain
+langchain-core
+langchain-community
+langchain-ollama
+langchain-google-community
+google-search-results
+python-dotenv
+langgraph  # <-- The core agent engine
