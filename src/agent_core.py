@@ -10,12 +10,14 @@ from langgraph.graph import StateGraph, END
 from typing import TypedDict, Annotated, Sequence
 import operator
 from langchain_core.messages import BaseMessage, HumanMessage, AIMessage, ToolMessage
+from langchain_core.prompts import PromptTemplate
+import re
 
 # Import configuration from our config file
 # ### UPDATED IMPORT ###
 from src.config import (
     LLM_MODEL, EMBEDDING_MODEL, VECTOR_DB_PATH, 
-    SYSTEM_PROMPT, SUMMARIZER_PROMPT
+    SYSTEM_PROMPT, SUMMARIZER_PROMPT, RAG_FILTER_PROMPT
 )
 
 # --- 1. Tool Definitions & RAG Setup ---
@@ -29,12 +31,47 @@ try:
     
     @tool
     def retrieve_memories(query: str) -> str:
-        """Searches your long-term memory for past conversations, user preferences, and learned concepts."""
-        # (logic unchanged)
-        docs = retriever.invoke(query)
-        if not docs:
+        """
+        Searches your long-term memory, filters for relevance, and
+        returns only the memories that are relevant to the current query.
+        """
+        print(f"--- [RAG Tool] Retrieving memories for query: '{query}' ---")
+        
+        # 1. Retrieve docs from the vector store
+        retrieved_docs = retriever.invoke(query)
+        if not retrieved_docs:
+            print("--- [RAG Tool] No memories found in vector store. ---")
             return "No relevant memories found."
-        return "\n".join([doc.page_content for doc in docs])
+        
+        # Format the retrieved docs for the filter prompt
+        memories_text = "\n".join(
+            [f"Memory {i+1}: {doc.page_content}" for i, doc in enumerate(retrieved_docs)]
+        )
+        
+        # 2. Create the filter prompt
+        filter_prompt = PromptTemplate.from_template(RAG_FILTER_PROMPT)
+        filter_chain = filter_prompt | llm 
+        
+        print("--- [RAG Tool] Filtering retrieved memories for relevance... ---")
+        
+        try:
+            # 3. Call the LLM to filter the memories
+            response = filter_chain.invoke({"query": query, "memories": memories_text})
+            filtered_memories = response.content if hasattr(response, 'content') else str(response)
+            
+            # 4. Process the response
+            if filtered_memories.strip().lower() == 'none':
+                print("--- [RAG Tool] All retrieved memories were filtered out. ---")
+                return "No relevant memories found."
+            else:
+                # The LLM returns the *text* of the relevant memories, so we just return that.
+                print(f"--- [RAG Tool] Returning relevant memories: ---\n{filtered_memories}\n--------------------")
+                return filtered_memories
+
+        except Exception as e:
+            print(f"--- [RAG Tool] Error during filtering: {e} ---")
+            # Fallback: return unfiltered memories if filtering fails
+            return memories_text
 
     @tool
     def save_memory(text_to_save: str) -> str:

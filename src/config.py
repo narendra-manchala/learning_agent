@@ -14,6 +14,19 @@ VECTOR_DB_PATH = "./chroma_db"
 
 # --- Agent Personas ---
 
+### NEW RAG FILTER PROMPT ###
+RAG_FILTER_PROMPT = """You are a retrieval filter. Your job is to determine
+which of the provided memories are relevant to the user's current query.
+
+Respond with a list of the *exact* memories that are relevant, separated by newlines.
+If no memories are relevant, respond with ONLY the word 'None'.
+
+User Query: {query}
+
+Memories:
+{memories}
+"""
+
 ### NEW SUMMARIZER PROMPT ###
 SUMMARIZER_PROMPT = """You are a memory summarization analyst. Your job is to review a conversation
 and extract any new, durable facts about the user's preferences, identity, or
