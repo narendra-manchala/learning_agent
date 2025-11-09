@@ -1,9 +1,20 @@
 # requirements.txt
+
+# --- Core LangChain & LangGraph ---
 langchain
 langchain-core
-langchain-community
+langgraph
+
+# --- LLM & Embeddings ---
 langchain-ollama
+
+# --- Vector Store (RAG) ---
+langchain-chroma
+langchain-text-splitters
+
+# --- Tools ---
 langchain-google-community
 google-search-results
+
+# --- Utilities ---
 python-dotenv
-langgraph  # <-- The core agent engine
