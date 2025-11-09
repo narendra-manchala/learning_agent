@@ -8,6 +8,7 @@ langgraph-checkpoint-sqlite
 
 # --- LLM & Embeddings ---
 langchain-ollama
+langchain-google-genai
 
 # --- Vector Store (RAG) ---
 langchain-chroma

@@ -5,8 +5,14 @@ from dotenv import load_dotenv
 # Load environment variables (like API keys) from .env file
 load_dotenv()
 
+# --- API Keys ---
+# Explicitly load the two different Google keys
+GEMINI_API_KEY = os.getenv("GOOGLE_GEMINI_API_KEY")
+SEARCH_API_KEY = os.getenv("GOOGLE_SEARCH_API_KEY")
+
 # --- Model Configuration ---
-LLM_MODEL = "llama3.1"
+LLM_MODEL_LOCAL = "llama3.1"
+LLM_MODEL_GEMINI = "gemini-2.5-flash" # Use Flash for speed
 EMBEDDING_MODEL = "nomic-embed-text"
 
 # --- Database Configuration ---
