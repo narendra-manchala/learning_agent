@@ -4,6 +4,7 @@
 langchain
 langchain-core
 langgraph
+langgraph-checkpoint-sqlite
 
 # --- LLM & Embeddings ---
 langchain-ollama
@@ -15,6 +16,9 @@ langchain-text-splitters
 # --- Tools ---
 langchain-google-community
 google-search-results
+
+# --- UI ---
+streamlit
 
 # --- Utilities ---
 python-dotenv

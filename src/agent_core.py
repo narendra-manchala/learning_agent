@@ -5,7 +5,7 @@ from langchain_chroma import Chroma
 from langchain_text_splitters import RecursiveCharacterTextSplitter
 from langchain.tools import tool
 from langgraph.graph import StateGraph, END
-from langgraph.checkpoint.memory import InMemorySaver
+# from langgraph.checkpoint.sqlite import SqliteSaver
 from typing import TypedDict, Annotated, Sequence
 import operator
 from langchain_core.messages import BaseMessage, HumanMessage, AIMessage, ToolMessage
@@ -102,8 +102,8 @@ def should_continue(state: AgentState):
 
 # --- 5. Graph Compilation ---
 
-def get_compiled_agent():
-    """Builds and compiles the agent graph, returning the runnable app."""
+def get_agent_workflow(): # <-- RENAMED
+    """Builds and returns the uncompiled agent graph."""
     workflow = StateGraph(AgentState)
     workflow.add_node("run_agent", run_agent)
     workflow.add_node("execute_tools", execute_tools)
@@ -111,10 +111,24 @@ def get_compiled_agent():
     workflow.add_conditional_edges("run_agent", should_continue, {"execute_tools": "execute_tools", END: END})
     workflow.add_edge("execute_tools", "run_agent")
 
-    checkpointer = InMemorySaver()
-    app = workflow.compile(checkpointer=checkpointer)
+    # We do NOT compile it here anymore
+    # We just return the workflow definition
+    print("--- Agent Workflow Defined ---")
+    return workflow
+
+# def get_compiled_agent():
+#     """Builds and compiles the agent graph, returning the runnable app."""
+#     workflow = StateGraph(AgentState)
+#     workflow.add_node("run_agent", run_agent)
+#     workflow.add_node("execute_tools", execute_tools)
+#     workflow.set_entry_point("run_agent")
+#     workflow.add_conditional_edges("run_agent", should_continue, {"execute_tools": "execute_tools", END: END})
+#     workflow.add_edge("execute_tools", "run_agent")
+
+#     checkpointer = SqliteSaver.from_conn_string("memory.db")
+#     app = workflow.compile(checkpointer=checkpointer)
     
-    print("--- Conceptual Coach (with RAG Memory) Initialized ---")
-    print(f"LLM: {LLM_MODEL} | Embeddings: {EMBEDDING_MODEL}")
-    print(f"Tools loaded: {[t.name for t in tools]}")
-    return app
+#     print("--- Conceptual Coach (with RAG Memory) Initialized ---")
+#     print(f"LLM: {LLM_MODEL} | Embeddings: {EMBEDDING_MODEL}")
+#     print(f"Tools loaded: {[t.name for t in tools]}")
+#     return app
